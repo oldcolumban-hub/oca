@@ -86,11 +86,10 @@ export const forgotPasswordContent = {
   },
   sent: {
     title: 'Check your email',
-    lead: 'If an account matches {identifier}, a link to reset your password is on its way to the email address on that account.',
+    lead: 'We have sent a link to reset your password to {identifier}.',
     tips: [
       'The link expires in 30 minutes and can be used once.',
       'Not in your inbox after a few minutes? Check your spam or promotions folder.',
-      'Signed up with a different email? Try again with your member ID or mobile number.',
     ],
     retryText: 'Try different details',
     signInText: 'Back to sign in',

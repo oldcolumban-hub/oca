@@ -39,6 +39,7 @@ export const memberSignInService = {
     return json as SignInResponse;
   },
 
+  /** Returns the masked address the link went to. */
   requestPasswordReset: async (identifier: string): Promise<string> => {
     const res = await fetch('/api/auth/forgot-password', {
       method: 'POST',
@@ -49,7 +50,7 @@ export const memberSignInService = {
     if (!res.ok || !json?.ok) {
       throw new Error(json?.error || 'We could not send the reset email. Please try again.');
     }
-    return json.message as string;
+    return json.data?.email as string;
   },
 
   resetPassword: async (token: string, password: string): Promise<string> => {

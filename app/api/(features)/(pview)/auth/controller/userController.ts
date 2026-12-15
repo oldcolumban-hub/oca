@@ -182,8 +182,8 @@ export class UserController extends BaseController {
 
   /**
    * POST /api/auth/forgot-password
-   * Emails a reset link if the email / member ID / mobile matches an active account. The answer
-   * is the same either way, and the work runs after the response so its timing gives nothing away.
+   * Emails a reset link to the active account matching the email / member ID / mobile, and answers
+   * with its masked address. Unknown, pending, inactive or email-less accounts get an error to show.
    */
   async forgotPassword(request: Request): Promise<Response> {
     return this.handle(async () => {
@@ -195,18 +195,20 @@ export class UserController extends BaseController {
         });
       }
 
-      // Same for every identifier, so a broken mailbox fails visibly without revealing who is a member.
       await Mailer.ensureReady();
+      // Throws a message the form shows: no matching account, pending, inactive or no email on file.
+      const user = await this.service.findOtpRecipient(identifier);
 
       const baseUrl = this.baseUrl(request);
       after(() =>
-        this.service.requestPasswordReset(identifier, baseUrl).catch((error) => {
+        this.service.requestPasswordReset(user, baseUrl).catch((error) => {
           console.error("Password reset email failed:", error);
         })
       );
 
       return this.ok({
-        message: "If an account matches those details, we have emailed a link to reset your password.",
+        message: "We have emailed you a link to reset your password.",
+        data: { email: maskEmail(user.email) },
       });
     });
   }

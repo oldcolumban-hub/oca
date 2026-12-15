@@ -28,8 +28,8 @@ export function useForgotPasswordHandler() {
 
     setIsLoading(true);
     try {
-      await memberSignInService.requestPasswordReset(identifier.trim());
-      setSentTo(identifier.trim());
+      const maskedEmail = await memberSignInService.requestPasswordReset(identifier.trim());
+      setSentTo(maskedEmail || identifier.trim());
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'We could not send the reset email. Please try again.');
     } finally {

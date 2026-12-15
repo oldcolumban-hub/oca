@@ -228,15 +228,10 @@ export class UserService {
   }
 
   /**
-   * Emails a one-time reset link to the account matching the email, member ID or mobile.
-   * Does nothing, silently, for unknown or inactive accounts, so callers can always answer the
-   * same way and the form cannot be used to discover who is a member. Members with no email on
-   * file (some imported from the old site) cannot get a link; the Secretariat resets those.
+   * Emails a one-time reset link to a member found by findOtpRecipient (active, with an email).
+   * Does nothing if a link was sent moments ago.
    */
-  async requestPasswordReset(identifier: string, baseUrl: string): Promise<void> {
-    const user = await this.repository.findByIdentifier(identifier);
-    if (!user || user.status !== "active" || !user.email) return;
-
+  async requestPasswordReset(user: User & { email: string }, baseUrl: string): Promise<void> {
     const latest = await this.resets.findLatestForUser(user.id);
     if (latest && Date.now() - latest.createdAt.getTime() < RESET_EMAIL_COOLDOWN_SECONDS * 1000) return;
 
