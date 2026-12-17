@@ -143,15 +143,18 @@ export async function proxy(request: NextRequest) {
 export const middleware = proxy;
 
 export const config = {
+  // Only the paths the proxy acts on. Public pages, prefetches and assets skip it and are served
+  // from the CDN without starting a function (the proxy was most of the site's Active CPU).
+  // Keep in step with isSecureViewRoute, PROTECTED_API_ROUTES and AUTH_PAGES above.
   matcher: [
-    /*
-     * Match all request paths except for:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public assets
-     */
-    "/((?!_next/static|_next/image|images|favicon.ico).*)",
+    "/sv/:path*",
+    "/member-portal/:path*",
+    "/api/sv/:path*",
+    "/api/member/:path*",
+    "/member-signin",
+    "/member-signin/forgot-password",
+    "/membership",
+    "/partner-organization",
   ],
 };
 
